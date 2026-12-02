@@ -1,7 +1,8 @@
 import { corsPreflight, jsonResponse } from './cors.js';
-import { validateMatchKey, parseJsonBody, validateFixtureId } from './validate.js';
+import { validateMatchKey, parseJsonBody, parseAliasBody, validateFixtureId } from './validate.js';
 import { checkRateLimit, clientKeyFromRequest } from './rate-limit.js';
-import { getKickoff, putKickoff } from './kickoff.js';
+import { getKickoffResolved, putKickoffResolved } from './kickoff.js';
+import { getAliasRow, putAlias, deleteAlias, resolveStorageKey } from './alias.js';
 import { getFixtureCards, getFixtureCardsResolved } from './cards-proxy.js';
 import { normalizeApiFootballEvents } from './adapters/api-football.js';
 
@@ -30,14 +31,58 @@ export default {
       if (!keyCheck.ok) return jsonResponse(request, { error: keyCheck.error }, 400);
 
       if (request.method === 'GET') {
-        const row = await getKickoff(env.DB, keyCheck.key);
-        return jsonResponse(request, { row: row || null });
+        const out = await getKickoffResolved(env.DB, keyCheck.key);
+        return jsonResponse(request, {
+          row: out.row,
+          requested_key: out.resolved.requestedKey,
+          storage_key: out.resolved.storageKey,
+          aliased: out.resolved.aliased,
+        });
       }
 
       if (request.method === 'PUT') {
         const parsed = await parseJsonBody(request);
         if (!parsed.ok) return jsonResponse(request, { error: parsed.error, fields: parsed.fields }, 400);
-        const result = await putKickoff(env.DB, keyCheck.key, parsed.data);
+        const result = await putKickoffResolved(env.DB, keyCheck.key, parsed.data);
+        return jsonResponse(request, {
+          ok: result.ok,
+          row: result.row,
+          stale: result.stale,
+          requested_key: result.resolved.requestedKey,
+          storage_key: result.resolved.storageKey,
+          aliased: result.resolved.aliased,
+        });
+      }
+
+      return jsonResponse(request, { error: 'method_not_allowed' }, 405);
+    }
+
+    const aliasMatch = url.pathname.match(/^\/api\/v1\/alias\/([^/]+)$/);
+    if (aliasMatch) {
+      const keyCheck = validateMatchKey(decodeURIComponent(aliasMatch[1]));
+      if (!keyCheck.ok) return jsonResponse(request, { error: keyCheck.error }, 400);
+
+      if (request.method === 'GET') {
+        const row = await getAliasRow(env.DB, keyCheck.key);
+        const resolved = await resolveStorageKey(env.DB, keyCheck.key);
+        return jsonResponse(request, {
+          alias: row || null,
+          requested_key: resolved.requestedKey,
+          storage_key: resolved.storageKey,
+          aliased: resolved.aliased,
+        });
+      }
+
+      if (request.method === 'PUT') {
+        const parsed = await parseAliasBody(request);
+        if (!parsed.ok) return jsonResponse(request, { error: parsed.error, fields: parsed.fields }, 400);
+        const result = await putAlias(env.DB, keyCheck.key, parsed.data.target_key);
+        if (!result.ok) return jsonResponse(request, result, 400);
+        return jsonResponse(request, result);
+      }
+
+      if (request.method === 'DELETE') {
+        const result = await deleteAlias(env.DB, keyCheck.key);
         return jsonResponse(request, result);
       }
 

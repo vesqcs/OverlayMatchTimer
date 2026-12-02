@@ -226,6 +226,41 @@ if (typeof OMT_SYNC_FEATURE_ENABLED !== 'undefined' && OMT_SYNC_FEATURE_ENABLED)
       return false;
     }
 
+    if (
+      msg.type === 'OMT_SYNC_ALIAS_GET' ||
+      msg.type === 'OMT_SYNC_ALIAS_PUT' ||
+      msg.type === 'OMT_SYNC_ALIAS_DELETE'
+    ) {
+      (async () => {
+        const base = pocWorkerBase();
+        if (!base || base.indexOf('YOUR_SUBDOMAIN') >= 0) {
+          sendResponse({ ok: false, error: 'worker_not_configured' });
+          return;
+        }
+        const aliasKey = msg.aliasKey;
+        if (!aliasKey) {
+          sendResponse({ ok: false, error: 'missing_alias_key' });
+          return;
+        }
+        const url = base + '/api/v1/alias/' + encodeURIComponent(aliasKey);
+        let res;
+        if (msg.type === 'OMT_SYNC_ALIAS_GET') {
+          res = await fetch(url, { headers: { Accept: 'application/json' } });
+        } else if (msg.type === 'OMT_SYNC_ALIAS_PUT') {
+          res = await fetch(url, {
+            method: 'PUT',
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ target_key: msg.targetKey })
+          });
+        } else {
+          res = await fetch(url, { method: 'DELETE', headers: { Accept: 'application/json' } });
+        }
+        const data = await res.json().catch(() => null);
+        sendResponse({ ok: res.ok, status: res.status, data: data });
+      })();
+      return true;
+    }
+
     return false;
   });
 

@@ -1,7 +1,14 @@
 import { sanitizeKickoffRow } from './validate.js';
+import { resolveStorageKey } from './alias.js';
 
 export async function getKickoff(db, matchKey) {
   return db.prepare('SELECT * FROM kickoff_sync WHERE match_key = ?').bind(matchKey).first();
+}
+
+export async function getKickoffResolved(db, requestedKey) {
+  const resolved = await resolveStorageKey(db, requestedKey);
+  const row = await getKickoff(db, resolved.storageKey);
+  return { resolved, row: row || null };
 }
 
 export async function putKickoff(db, matchKey, body) {
@@ -51,4 +58,10 @@ export async function putKickoff(db, matchKey, body) {
 
   const row = await getKickoff(db, matchKey);
   return { ok: true, row, stale: false };
+}
+
+export async function putKickoffResolved(db, requestedKey, body) {
+  const resolved = await resolveStorageKey(db, requestedKey);
+  const result = await putKickoff(db, resolved.storageKey, body);
+  return Object.assign({}, result, { resolved });
 }

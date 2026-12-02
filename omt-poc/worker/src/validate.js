@@ -70,6 +70,25 @@ export function sanitizeKickoffRow(data, matchKey) {
   return row;
 }
 
+const ALIAS_BODY_FIELDS = new Set(['target_key']);
+
+export async function parseAliasBody(request) {
+  const len = Number(request.headers.get('Content-Length') || 0);
+  if (len > MAX_BODY_BYTES) return { ok: false, error: 'body_too_large' };
+  const text = await request.text();
+  if (text.length > MAX_BODY_BYTES) return { ok: false, error: 'body_too_large' };
+  try {
+    const data = JSON.parse(text || '{}');
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, error: 'invalid_json' };
+    const unknown = Object.keys(data).filter((f) => !ALIAS_BODY_FIELDS.has(f));
+    if (unknown.length) return { ok: false, error: 'unknown_fields', fields: unknown };
+    if (!data.target_key) return { ok: false, error: 'missing_target_key' };
+    return { ok: true, data };
+  } catch {
+    return { ok: false, error: 'invalid_json' };
+  }
+}
+
 export function validateFixtureId(id) {
   const n = Number(id);
   if (!Number.isInteger(n) || n < 1 || n > 999999999) {

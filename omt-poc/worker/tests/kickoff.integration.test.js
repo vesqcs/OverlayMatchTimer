@@ -32,7 +32,7 @@ describe('kickoff API (D1 local)', () => {
     const getReq = new Request('https://example.com/api/v1/kickoff/examino%3Ademo', { method: 'GET' });
     const getRes = await runWorker(getReq);
     const json = await getRes.json();
-    expect(json.row.match_key).toBe('examino:demo');
+    expect(json.storage_key || json.row?.match_key).toBe('examino:demo');
     expect(json.row.kickoff1).toBe(100);
   });
 

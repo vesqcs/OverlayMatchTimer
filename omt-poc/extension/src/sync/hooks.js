@@ -140,6 +140,19 @@
         }
     }
 
+    function omtSyncPublishAutoKeyForPopup() {
+        if (!omtSyncFeatureOn()) return;
+        const cfg = typeof omtSyncGetConfig === 'function' ? omtSyncGetConfig() : { room: '' };
+        if (cfg.room) return;
+        const ctx = typeof omtSyncRefreshMatchContext === 'function' ? omtSyncRefreshMatchContext() : null;
+        if (!ctx || !ctx.matchKey) return;
+        omtBusPost({
+            source: 'omt-page',
+            type: 'OMT_SYNC_AUTO_KEY_PUSH',
+            payload: { autoKey: ctx.matchKey }
+        });
+    }
+
     function omtKickoffSyncStart() {
         if (!omtSyncFeatureOn()) return;
         if (typeof omtSyncIsEnabled !== 'function' || !omtSyncIsEnabled()) {
@@ -151,6 +164,7 @@
             return;
         }
         _omtSyncStarted = true;
+        omtSyncPublishAutoKeyForPopup();
         const matchKey = omtSyncMatchKey();
         omtSyncPostToBridge('OMT_SYNC_PULL', { matchKey: matchKey });
         omtSyncPostToBridge('OMT_SYNC_START_POLL', { matchKey: matchKey, intervalMs: 4000 });

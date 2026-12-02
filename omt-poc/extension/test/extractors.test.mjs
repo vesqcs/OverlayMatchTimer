@@ -44,6 +44,10 @@ assert.equal(key1.matchKey, 'xeatre:src-0301:20261202201500');
 assert.equal(key2.matchKey, 'xeatre:src-2802:20261202193000');
 assert.notEqual(key1.matchKey, key2.matchKey);
 
+const keyBackup = extractXeatre({ href: match1Page.replace('src-0301', 'src-6903') });
+assert.equal(keyBackup.matchKey, 'xeatre:src-6903:20261202201500');
+assert.notEqual(key1.matchKey, keyBackup.matchKey);
+
 const m3u8NoWowza = new URL(match1Page).searchParams.get('url').replace(/&wowzadvrplayliststart=[^&]+/, '');
 const page2 = 'https://statsperform.media.xeatre.cloud/dvrplayer.html?url=' + encodeURIComponent(m3u8NoWowza) + '&live=true';
 const fb = extractXeatre({ href: page2 }, { nowMs: Date.parse('2026-12-02T21:00:00Z') });

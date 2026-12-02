@@ -14,7 +14,7 @@ POC isolado: sync de kickoff via Cloudflare Worker + D1, e alertas de cartão am
 | Site | Automático | Manual |
 |------|------------|--------|
 | **Examino** | `examino:<uuid>` a partir de `/play/dvr|vod/<id>/`. Metadata: equipas em `document.title` (`Home v Away`), kickoff em `?st=` (epoch ms). Não usar `showFixtureUuid` nem outras opções de UI do Examino. | Campo **Room id** no popup: `room:<texto>` em qualquer site, sobrepõe a chave automática (mesma sala nos 3 PCs). |
-| **Xeatre** | `xeatre:<src-XXXX>:<wowzadvrplayliststart>` (ex. `xeatre:src-0301:20261202201500`; 2.º jogo testado: `xeatre:src-2802:20261202193000`) a partir do `url=` do `dvrplayer.html`. | Mesmo **Room id**. |
+| **Xeatre** | `xeatre:<src-XXXX>:<wowzadvrplayliststart>` (main `src-0301`; backup `src-6903` no mesmo jogo com o mesmo wowza `20261202201500` → chaves diferentes). Usar **alias D1** no popup para ligar o backup ao main. | **Room id** ou alias. |
 | **InPlay** | Nenhum (`/schedule` sem id). Só **Room id**. | Obrigatório para sync automático na mesma linha D1. |
 
 ### Xeatre: detalhes
@@ -22,6 +22,9 @@ POC isolado: sync de kickoff via Cloudflare Worker + D1, e alertas de cartão am
 1. O parâmetro `url=` é decodificado (pode estar duplamente encoded).
 2. **Nunca** são lidos, guardados, enviados ou mostrados: `wUzz3Tsnehash`, `wUzz3Tsnestarttime`, `wUzz3Tsneendtime`, nem `wUzz3TsneCustomParameter` (CustomParameter=4815 repetiu-se em dois jogos distintos, logo **não** é id de jogo).
 3. **Fallback** (se faltar `wowzadvrplayliststart`): `xeatre:<src>:<UTC-date>:w<N>` com janelas de **3 horas UTC** no dia (`w0`–`w7`). Usar Room id se o mesmo `src` voltar a ser reutilizado na mesma janela.
+4. **Alias (Worker + D1 `key_alias`)**: no popup Customize, campo “Link this channel to another match key”. Ex.: `xeatre:src-6903:20261202201500` → `xeatre:src-0301:20261202201500`. Kickoff GET/PUT resolvem um salto. Prioridade: room manual > alias > auto.
+
+Migração: `worker/migrations/0002_key_alias.sql` (após deploy remoto).
 
 ### Cartões amarelos (API-Football)
 

@@ -52,3 +52,13 @@ Estimativa grosseira por jogo com 5 utilizadores com sync ligado: dezenas de req
 | `fixtures/events?fixture=` | Cartões por jogo | 60–180 s por fixture |
 
 Vários analistas no mesmo jogo partilham o mesmo cache de eventos. Resolver por data custa **no máximo 1** pedido API por data UTC por período de cache, mesmo com muitos utilizadores no Worker.
+
+### D1 extra (aliases de chave Xeatre)
+
+| Operação | Linhas D1 (ordem de grandeza) |
+|----------|-------------------------------|
+| `GET /kickoff/{key}` com alias | +1 leitura `key_alias`, leitura `kickoff_sync` na chave destino |
+| `PUT /alias/{key}` | 1 escrita `key_alias` |
+| `DELETE /alias/{key}` | 1 escrita apagar alias |
+
+Uso típico: uma linha de alias por feed backup por jogo. Continua dentro do free tier (100k escritas/dia) para equipas pequenas.

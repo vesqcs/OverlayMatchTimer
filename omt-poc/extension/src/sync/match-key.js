@@ -16,6 +16,7 @@
         return 'unknown';
     }
 
+    /* Priority: manual room > server-side alias (on kickoff API) > automatic key */
     function omtSyncMatchKey() {
         const cfg = typeof omtSyncGetConfig === 'function' ? omtSyncGetConfig() : { room: '' };
         if (cfg.room) {

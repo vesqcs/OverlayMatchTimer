@@ -241,6 +241,36 @@
       return;
     }
 
+    if (SYNC_FEATURE && data.type === 'OMT_SYNC_AUTO_KEY_PUSH') {
+      const autoKey = data.payload && data.payload.autoKey;
+      if (autoKey) prefsSet({ omtSyncLastAutoKey: String(autoKey) });
+      return;
+    }
+
+    if (SYNC_FEATURE && data.type === 'OMT_SYNC_ALIAS_PUT') {
+      const p = data.payload || {};
+      sendToSw({ type: 'OMT_SYNC_ALIAS_PUT', aliasKey: p.aliasKey, targetKey: p.targetKey }, (res) => {
+        busPost({ source: 'omt-bridge', type: 'OMT_SYNC_ALIAS_RESULT', result: res });
+      });
+      return;
+    }
+
+    if (SYNC_FEATURE && data.type === 'OMT_SYNC_ALIAS_DELETE') {
+      const p = data.payload || {};
+      sendToSw({ type: 'OMT_SYNC_ALIAS_DELETE', aliasKey: p.aliasKey }, (res) => {
+        busPost({ source: 'omt-bridge', type: 'OMT_SYNC_ALIAS_RESULT', result: res });
+      });
+      return;
+    }
+
+    if (SYNC_FEATURE && data.type === 'OMT_SYNC_ALIAS_GET') {
+      const p = data.payload || {};
+      sendToSw({ type: 'OMT_SYNC_ALIAS_GET', aliasKey: p.aliasKey }, (res) => {
+        busPost({ source: 'omt-bridge', type: 'OMT_SYNC_ALIAS_STATUS', result: res });
+      });
+      return;
+    }
+
     if (!CARDS_FEATURE) return;
 
     if (data.type === 'OMT_CARDS_PULL') {
