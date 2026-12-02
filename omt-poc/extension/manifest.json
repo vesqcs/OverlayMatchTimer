@@ -1,0 +1,131 @@
+{
+  "manifest_version": 3,
+  "name": "Overlay MatchTimer POC",
+  "version": "2.4.14-poc",
+  "description": "POC copy: match timer overlay plus optional team kickoff sync and yellow-card alerts via Cloudflare Worker.",
+  "author": "Vasco Oliveira",
+  "icons": {
+    "16": "assets/icon-16.png",
+    "32": "assets/icon-32.png",
+    "48": "assets/icon-48.png",
+    "128": "assets/icon-128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "*://*.inplayip.tv/*",
+    "*://examino.statsperform.io/*",
+    "*://*.xeatre.cloud/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "https://omt-poc-worker.YOUR_SUBDOMAIN.workers.dev/*"
+  ],
+  "action": {
+    "default_title": "Overlay MatchTimer",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "assets/icon-16.png",
+      "32": "assets/icon-32.png",
+      "48": "assets/icon-48.png",
+      "128": "assets/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.inplayip.tv/*",
+        "http://127.0.0.1/*inplay*",
+        "http://localhost/*inplay*"
+      ],
+      "js": [
+        "cards-feature-flag.js",
+        "sync-feature-flag.js",
+        "prefs-storage.js",
+        "bridge.js"
+      ],
+      "run_at": "document_start",
+      "world": "ISOLATED"
+    },
+    {
+      "matches": [
+        "*://*.inplayip.tv/*",
+        "http://127.0.0.1/*inplay*",
+        "http://localhost/*inplay*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://examino.statsperform.io/play/dvr/*",
+        "*://examino.statsperform.io/play/vod/*",
+        "http://127.0.0.1/*examino*",
+        "http://localhost/*examino*"
+      ],
+      "js": [
+        "cards-feature-flag.js",
+        "sync-feature-flag.js",
+        "prefs-storage.js",
+        "bridge.js"
+      ],
+      "run_at": "document_start",
+      "world": "ISOLATED"
+    },
+    {
+      "matches": [
+        "*://examino.statsperform.io/play/dvr/*",
+        "*://examino.statsperform.io/play/vod/*",
+        "http://127.0.0.1/*examino*",
+        "http://localhost/*examino*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://*.xeatre.cloud/*",
+        "http://127.0.0.1/*xeatre*",
+        "http://localhost/*xeatre*"
+      ],
+      "js": [
+        "cards-feature-flag.js",
+        "sync-feature-flag.js",
+        "prefs-storage.js",
+        "bridge.js"
+      ],
+      "run_at": "document_start",
+      "world": "ISOLATED"
+    },
+    {
+      "matches": [
+        "*://*.xeatre.cloud/*",
+        "http://127.0.0.1/*xeatre*",
+        "http://localhost/*xeatre*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+<!-- POC: Kickoff sync via Cloudflare Worker + D1 (no Supabase credentials). -->
+<details class="omt-cust-details" id="omt-sync-details" data-section="sync">
+  <summary class="omt-cust-summary">
+    <span class="omt-cust-summary-row">
+      <span class="omt-cust-summary-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+      </span>
+      <span>Kickoff sync (POC)</span>
+    </span>
+  </summary>
+  <div class="omt-cust-details-body">
+    <label class="omt-toggle-row" for="omt-kickoff-sync-enable">
+      <span class="omt-toggle-label">Share kickoff with team</span>
+      <span class="omt-switch">
+        <input type="checkbox" id="omt-kickoff-sync-enable" />
+        <span class="omt-switch-slider"></span>
+      </span>
+    </label>
+    <p class="omt-note">Off by default. Uses the POC Cloudflare Worker (fixed host in manifest). No personal data.</p>
+    <div id="omt-sync-fields" class="omt-sync-fields">
+      <label class="omt-field">Room id <span class="omt-field-optional">(optional)</span>
+        <input type="text" id="omt-sync-room" class="omt-control" placeholder="Auto from page URL when possible" autocomplete="off" spellcheck="false" />
+      </label>
+      <p class="omt-note omt-note--muted">Priority: manual room id, then D1 alias, then auto key. InPlay: room id only.</p>
+      <div id="omt-sync-alias-fields" class="omt-sync-fields">
+        <p class="omt-field">Auto key on this channel<br /><code id="omt-sync-auto-key" class="omt-inline-code">—</code></p>
+        <p class="omt-field">Active D1 key<br /><code id="omt-sync-storage-key" class="omt-inline-code">—</code></p>
+        <label class="omt-field">Link this channel to another match key
+          <input type="text" id="omt-sync-alias-target" class="omt-control" placeholder="e.g. xeatre:src-0301:20261202201500" autocomplete="off" spellcheck="false" />
+        </label>
+        <div class="omt-cust-actions">
+          <button type="button" id="omt-sync-alias-link" class="omt-btn-secondary">Link</button>
+          <button type="button" id="omt-sync-alias-unlink" class="omt-btn-secondary" disabled>Unlink</button>
+        </div>
+        <p class="omt-note omt-note--muted">Example: backup feed src-6903 shares kickoff with main src-0301 (same wowza time). One person links once; all users read the same row.</p>
+        <p class="omt-note" id="omt-sync-alias-status" role="status"></p>
+      </div>
+      <p class="omt-note" id="omt-sync-status" role="status"></p>
+    </div>
+  </div>
+</details>

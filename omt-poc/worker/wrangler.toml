@@ -1,0 +1,19 @@
+name = "omt-poc-worker"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Substituir YOUR_SUBDOMAIN após deploy (wrangler deploy).
+# workers_dev = true por defeito; opcional: routes = ["https://omt-poc-worker.YOUR_SUBDOMAIN.workers.dev/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "omt_poc_kickoff"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+RATE_LIMIT_PER_MINUTE = "120"
+EVENTS_CACHE_TTL_SEC = "90"
+
+# API key: wrangler secret put API_FOOTBALL_KEY
+# (nunca na extensão)

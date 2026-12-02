@@ -1,0 +1,24 @@
+<details class="omt-cust-details" id="omt-cards-details" data-section="cards">
+  <summary class="omt-cust-summary">
+    <span class="omt-cust-summary-row">
+      <span class="omt-cust-summary-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="12" height="16" rx="1" fill="#facc15" stroke="#ca8a04"/></svg>
+      </span>
+      <span>Yellow cards (POC)</span>
+    </span>
+  </summary>
+  <div class="omt-cust-details-body">
+    <label class="omt-toggle-row" for="omt-cards-enable">
+      <span class="omt-toggle-label">Show yellow cards on overlay</span>
+      <span class="omt-switch">
+        <input type="checkbox" id="omt-cards-enable" />
+        <span class="omt-switch-slider"></span>
+      </span>
+    </label>
+    <label class="omt-field">API-Football fixture id
+      <input type="text" id="omt-cards-fixture-id" class="omt-control" placeholder="e.g. 123456" inputmode="numeric" autocomplete="off" spellcheck="false" />
+    </label>
+    <p class="omt-note">Off by default. Events load via POC Worker (key stays on server). Overlay shows cards when match clock reaches event minute.</p>
+    <p class="omt-note" id="omt-cards-status" role="status"></p>
+  </div>
+</details>
