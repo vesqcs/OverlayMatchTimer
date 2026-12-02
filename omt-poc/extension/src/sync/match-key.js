@@ -2,20 +2,9 @@
     function omtSyncNormalizePath(pathname) {
         let p = String(pathname || '/');
         if (!p.startsWith('/')) p = '/' + p;
-        // Drop trailing slash except root
         if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
         return p;
     }
-
-    /**
-     * Site-specific match id extractors (POC extension point).
-     * Set to a function returning a string key prefix, or null to skip.
-     */
-    const OMT_SYNC_SITE_EXTRACTORS = {
-        inplayip: null,
-        xeatre: null,
-        examino: null
-    };
 
     function omtSyncHostSiteId() {
         try {
@@ -30,20 +19,30 @@
     function omtSyncMatchKey() {
         const cfg = typeof omtSyncGetConfig === 'function' ? omtSyncGetConfig() : { room: '' };
         if (cfg.room) {
+            if (typeof omtSyncRefreshMatchContext === 'function') omtSyncRefreshMatchContext();
             return ('room:' + cfg.room).slice(0, 200);
         }
         try {
+            if (typeof omtSyncRefreshMatchContext === 'function') {
+                const ctx = omtSyncRefreshMatchContext();
+                if (ctx && ctx.matchKey) return ctx.matchKey;
+            }
             const siteId = omtSyncHostSiteId();
-            const custom = OMT_SYNC_SITE_EXTRACTORS[siteId];
+            const custom =
+                typeof OMT_SYNC_SITE_EXTRACTORS !== 'undefined' ? OMT_SYNC_SITE_EXTRACTORS[siteId] : null;
             if (typeof custom === 'function') {
-                const extracted = custom({ host: location.hostname, pathname: location.pathname, href: location.href });
+                const extracted = custom({
+                    host: location.hostname,
+                    pathname: location.pathname,
+                    href: location.href,
+                    title: typeof document !== 'undefined' ? document.title : ''
+                });
                 if (extracted) return String(extracted).slice(0, 200);
             }
-            const host = (location.hostname || '').toLowerCase();
             const path = omtSyncNormalizePath(location.pathname);
             const m = path.match(/\/play\/(?:dvr|vod)\/([^/]+)/i);
             if (m && m[1]) return ('examino:' + decodeURIComponent(m[1])).slice(0, 200);
-            return (host + path).slice(0, 200);
+            return ((location.hostname || '').toLowerCase() + path).slice(0, 200);
         } catch (_) {
             return 'unknown';
         }

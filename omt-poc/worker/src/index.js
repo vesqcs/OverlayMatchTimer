@@ -2,7 +2,7 @@ import { corsPreflight, jsonResponse } from './cors.js';
 import { validateMatchKey, parseJsonBody, validateFixtureId } from './validate.js';
 import { checkRateLimit, clientKeyFromRequest } from './rate-limit.js';
 import { getKickoff, putKickoff } from './kickoff.js';
-import { getFixtureCards } from './cards-proxy.js';
+import { getFixtureCards, getFixtureCardsResolved } from './cards-proxy.js';
 import { normalizeApiFootballEvents } from './adapters/api-football.js';
 
 export default {
@@ -56,6 +56,33 @@ export default {
           cached: result.cached,
           ttlSec: result.ttlSec,
           error: result.error || undefined,
+        });
+      } catch (err) {
+        return jsonResponse(request, { error: 'upstream_failed', message: String(err.message || err) }, 502);
+      }
+    }
+
+    if (url.pathname === '/api/v1/fixtures/cards' && request.method === 'GET') {
+      const fixtureId = url.searchParams.get('fixtureId');
+      const home = url.searchParams.get('home');
+      const away = url.searchParams.get('away');
+      const kickoffMs = url.searchParams.get('kickoffMs');
+      const dateUtc = url.searchParams.get('date');
+      try {
+        const result = await getFixtureCardsResolved(env, {
+          fixtureId,
+          home,
+          away,
+          kickoffMs: kickoffMs != null ? Number(kickoffMs) : null,
+          dateUtc,
+        });
+        return jsonResponse(request, {
+          fixtureId: result.fixtureId || result.resolve?.fixtureId,
+          events: result.events,
+          cached: result.cached,
+          ttlSec: result.ttlSec,
+          resolve: result.resolve,
+          error: result.error,
         });
       } catch (err) {
         return jsonResponse(request, { error: 'upstream_failed', message: String(err.message || err) }, 502);

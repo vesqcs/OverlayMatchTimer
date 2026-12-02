@@ -32,6 +32,7 @@
   "cards-feature-flag.js",
   "sync-feature-flag.js",
   "src/sync/config.js",
+  "src/sync/extractors.js",
   "src/sync/match-key.js",
   "src/sync/hooks.js",
   "src/cards/config.js",

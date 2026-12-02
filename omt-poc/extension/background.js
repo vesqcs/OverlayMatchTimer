@@ -240,12 +240,23 @@ if (typeof OMT_SYNC_FEATURE_ENABLED !== 'undefined' && OMT_SYNC_FEATURE_ENABLED)
 }
 
 if (typeof OMT_CARDS_FEATURE_ENABLED !== 'undefined' && OMT_CARDS_FEATURE_ENABLED) {
-  async function fetchFixtureCards(fixtureId) {
+  async function fetchFixtureCardsRequest(msg) {
     const base = typeof OMT_POC_WORKER_BASE === 'string' ? OMT_POC_WORKER_BASE.replace(/\/+$/, '') : '';
     if (!base || String(base).indexOf('YOUR_SUBDOMAIN') >= 0) {
       return { ok: false, error: 'worker_not_configured' };
     }
-    const url = base + '/api/v1/fixtures/' + encodeURIComponent(String(fixtureId)) + '/cards';
+    const manualId = String((msg && msg.fixtureId) || '').trim();
+    let url;
+    if (manualId) {
+      url = base + '/api/v1/fixtures/' + encodeURIComponent(manualId) + '/cards';
+    } else {
+      const qs = new URLSearchParams();
+      if (msg && msg.home) qs.set('home', String(msg.home));
+      if (msg && msg.away) qs.set('away', String(msg.away));
+      if (msg && msg.kickoffMs != null) qs.set('kickoffMs', String(msg.kickoffMs));
+      if (msg && msg.dateUtc) qs.set('date', String(msg.dateUtc));
+      url = base + '/api/v1/fixtures/cards?' + qs.toString();
+    }
     const res = await fetch(url, { headers: { Accept: 'application/json' } });
     if (!res.ok) {
       const text = await res.text().catch(() => '');
@@ -265,8 +276,10 @@ if (typeof OMT_CARDS_FEATURE_ENABLED !== 'undefined' && OMT_CARDS_FEATURE_ENABLE
         sendResponse({ ok: false, skipped: true });
         return;
       }
-      const fx = msg.fixtureId || prefs.omtCardsFixtureId;
-      const result = await fetchFixtureCards(fx);
+      const payload = Object.assign({}, msg, {
+        fixtureId: (msg && msg.fixtureId) || prefs.omtCardsFixtureId || ''
+      });
+      const result = await fetchFixtureCardsRequest(payload);
       sendResponse(result);
     })();
     return true;

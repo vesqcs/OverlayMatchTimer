@@ -6,40 +6,51 @@ POC isolado: sync de kickoff via Cloudflare Worker + D1, e alertas de cartão am
 
 - `extension/` cópia da extensão com sync Worker e cartões (só POC).
 - `worker/` Worker Cloudflare + migração D1 + testes.
+- `lib/` lógica partilhada de extractors e matching de equipas (testes Node).
 - `docs/LIMITS.md` limites oficiais Free (Workers + D1 + API-Football).
+
+## Chaves de jogo (match_key)
+
+| Site | Automático | Manual |
+|------|------------|--------|
+| **Examino** | `examino:<uuid>` a partir de `/play/dvr|vod/<id>/`. Metadata: equipas em `document.title` (`Home v Away`), kickoff em `?st=` (epoch ms). Não usar `showFixtureUuid` nem outras opções de UI do Examino. | Campo **Room id** no popup: `room:<texto>` em qualquer site, sobrepõe a chave automática (mesma sala nos 3 PCs). |
+| **Xeatre** | `xeatre:<src-XXXX>:<wowzadvrplayliststart>` (ex. `xeatre:src-0301:20261202201500`; 2.º jogo testado: `xeatre:src-2802:20261202193000`) a partir do `url=` do `dvrplayer.html`. | Mesmo **Room id**. |
+| **InPlay** | Nenhum (`/schedule` sem id). Só **Room id**. | Obrigatório para sync automático na mesma linha D1. |
+
+### Xeatre: detalhes
+
+1. O parâmetro `url=` é decodificado (pode estar duplamente encoded).
+2. **Nunca** são lidos, guardados, enviados ou mostrados: `wUzz3Tsnehash`, `wUzz3Tsnestarttime`, `wUzz3Tsneendtime`, nem `wUzz3TsneCustomParameter` (CustomParameter=4815 repetiu-se em dois jogos distintos, logo **não** é id de jogo).
+3. **Fallback** (se faltar `wowzadvrplayliststart`): `xeatre:<src>:<UTC-date>:w<N>` com janelas de **3 horas UTC** no dia (`w0`–`w7`). Usar Room id se o mesmo `src` voltar a ser reutilizado na mesma janela.
+
+### Cartões amarelos (API-Football)
+
+1. **Fixture id manual** no popup tem prioridade.
+2. Sem id, o Worker resolve por equipas + data (`GET /fixtures?date=`, uma chamada por data UTC em cache 6 h no Worker) com matching de nomes (acentos, ex. Atlético).
+3. Depois: eventos em cache 60–180 s por `fixtureId`.
 
 ## Deploy do Worker (Vasco)
 
 1. Instalar dependências: `cd omt-poc/worker && npm install`
-2. Criar base D1: `npx wrangler d1 create omt_poc_kickoff` e colar o `database_id` em `wrangler.toml` (substituir `REPLACE_WITH_D1_DATABASE_ID`).
+2. Criar base D1: `npx wrangler d1 create omt_poc_kickoff` e colar o `database_id` em `wrangler.toml`
 3. Aplicar SQL: `npx wrangler d1 execute omt_poc_kickoff --remote --file=./migrations/0001_kickoff_sync.sql`
 4. Secret API-Football: `npx wrangler secret put API_FOOTBALL_KEY`
 5. Deploy: `npx wrangler deploy`
-6. Copiar o URL `*.workers.dev` para `omt-poc/extension/poc-worker-host.js` (`OMT_POC_WORKER_BASE`) e para `manifest.json` em `host_permissions`.
+6. URL `*.workers.dev` → `poc-worker-host.js` e `manifest.json` `host_permissions`
 
 ## Testes (local)
 
 ```bash
-cd omt-poc/worker
-npm run d1:migrate:local
-npm test
-```
-
-Testes da extensão POC (match key):
-
-```bash
-node omt-poc/extension/test/match-key.test.mjs
+cd omt-poc/worker && npm run d1:migrate:local && npm test
+node omt-poc/extension/test/extractors.test.mjs
+node omt-poc/extension/test/team-match.test.mjs
 ```
 
 ## Carregar extensão POC
 
-Chrome/Edge → Extensões → Carregar sem compactação → pasta `omt-poc/extension`.
-
-Sync e cartões ficam desligados por defeito no popup (Customize).
+Chrome/Edge → Carregar sem compactação → `omt-poc/extension`. Sync e cartões off por defeito.
 
 ## Probe API-Football
-
-Com chave grátis:
 
 ```bash
 cd omt-poc/worker

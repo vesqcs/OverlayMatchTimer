@@ -19,10 +19,30 @@
         return 0;
     }
 
-    function omtCardsRequestFetch(fixtureId) {
+    function omtCardsBuildFetchPayload() {
+        let fixtureId = '';
+        try {
+            fixtureId = localStorage.getItem(OMT_CARDS_KEYS.fixtureId) || '';
+        } catch (_) {}
+        const payload = { fixtureId: fixtureId };
+        if (!fixtureId && typeof omtSyncGetMatchMetadata === 'function') {
+            const meta = omtSyncGetMatchMetadata();
+            if (meta && meta.home && meta.away) {
+                payload.home = meta.home;
+                payload.away = meta.away;
+                if (meta.kickoffMs != null) payload.kickoffMs = meta.kickoffMs;
+                if (meta.dateUtc) payload.dateUtc = meta.dateUtc;
+            }
+        }
+        return payload;
+    }
+
+    function omtCardsRequestFetch() {
         if (!omtCardsFeatureOn() || !omtCardsIsEnabled()) return;
+        const payload = omtCardsBuildFetchPayload();
+        if (!payload.fixtureId && !(payload.home && payload.away)) return;
         if (typeof omtBusPost === 'function') {
-            omtBusPost({ source: 'omt-page', type: 'OMT_CARDS_PULL', payload: { fixtureId: fixtureId } });
+            omtBusPost({ source: 'omt-page', type: 'OMT_CARDS_PULL', payload: payload });
         }
     }
 
@@ -54,14 +74,12 @@
             omtCardsStop();
             return;
         }
-        let fixtureId = '';
-        try {
-            fixtureId = localStorage.getItem(OMT_CARDS_KEYS.fixtureId) || '';
-        } catch (_) {}
-        if (!fixtureId) return;
-        omtCardsRequestFetch(fixtureId);
+        if (typeof omtSyncRefreshMatchContext === 'function') omtSyncRefreshMatchContext();
+        const payload = omtCardsBuildFetchPayload();
+        if (!payload.fixtureId && !(payload.home && payload.away)) return;
+        omtCardsRequestFetch();
         if (_omtCardsPoll) clearInterval(_omtCardsPoll);
-        _omtCardsPoll = setInterval(() => omtCardsRequestFetch(fixtureId), 90000);
+        _omtCardsPoll = setInterval(() => omtCardsRequestFetch(), 90000);
     }
 
     function omtCardsStop() {

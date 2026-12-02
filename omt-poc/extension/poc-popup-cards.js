@@ -52,9 +52,7 @@
 
     enable.addEventListener('change', () => {
       if (enable.checked && !String(fixture.value || '').trim()) {
-        enable.checked = false;
-        setStatus('Enter a fixture id first.');
-        return;
+        setStatus('No manual fixture id: will use team names from Examino page metadata when available.');
       }
       persist();
       setStatus(enable.checked ? 'Cards on — overlay will show events at match minute.' : 'Cards off.');

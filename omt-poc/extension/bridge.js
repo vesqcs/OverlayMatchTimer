@@ -244,8 +244,17 @@
     if (!CARDS_FEATURE) return;
 
     if (data.type === 'OMT_CARDS_PULL') {
-      const fixtureId = data.payload && (data.payload.fixtureId || (data.payload.payload && data.payload.payload.fixtureId));
-      sendToSw({ type: 'OMT_CARDS_FETCH', fixtureId: fixtureId }, (res) => {
+      const p = (data.payload && data.payload.payload) || data.payload || {};
+      sendToSw(
+        {
+          type: 'OMT_CARDS_FETCH',
+          fixtureId: p.fixtureId,
+          home: p.home,
+          away: p.away,
+          kickoffMs: p.kickoffMs,
+          dateUtc: p.dateUtc
+        },
+        (res) => {
         const events = res && res.ok && res.data && res.data.events ? res.data.events : [];
         busPost({ source: 'omt-bridge', type: 'OMT_CARDS_EVENTS', events: events });
       });

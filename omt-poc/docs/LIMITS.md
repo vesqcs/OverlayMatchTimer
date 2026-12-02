@@ -42,3 +42,13 @@ Estimativa grosseira por jogo com 5 utilizadores com sync ligado: dezenas de req
 **Época atual no plano free:** a página de pricing indica *"Free plans are limited in terms of available seasons"*. **NÃO VERIFICADO** no nosso lado se a época 2025/2026 está incluída sem conta e chave; confirmar no dashboard após registo.
 
 **Campo `player.name` em cartões:** **NÃO VERIFICADO** sem chamada real; o código assume ausência possível e o script `omt-poc/worker/scripts/probe-events.mjs` serve para inspecionar um fixture com chave.
+
+### Uso estimado da quota (100 req/dia) neste POC
+
+| Chamada | Quando | Cache Worker |
+|---------|--------|--------------|
+| `fixtures?date=YYYY-MM-DD` | Resolver jogo por equipas (sem fixture id manual) | ~6 h por data |
+| Resolução equipas→id | Repete a mesma data/equipas | ~12 h |
+| `fixtures/events?fixture=` | Cartões por jogo | 60–180 s por fixture |
+
+Vários analistas no mesmo jogo partilham o mesmo cache de eventos. Resolver por data custa **no máximo 1** pedido API por data UTC por período de cache, mesmo com muitos utilizadores no Worker.
