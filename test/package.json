@@ -3,8 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:structure": "node structure/agent-invariants.mjs",
     "test:e2e": "node e2e/extension.spec.mjs",
-    "test:compare": "node e2e/compare-baseline.mjs"
+    "test:compare": "node e2e/compare-baseline.mjs",
+    "test": "npm run test:structure && npm run test:e2e"
   },
   "devDependencies": {
     "playwright": "^1.51.0"
