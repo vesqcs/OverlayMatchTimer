@@ -68,18 +68,17 @@ Order: `Overlay-chrome-extension/scripts/module-order.json`. Commit regenerated 
 
 ---
 
-## How to run e2e
+## How to run checks
 
 ```bash
 cd test
 npm install
+npm run test:structure          # agent-invariant structural checks (no browser)
 npx playwright install chromium
-xvfb-run -a npm run test:e2e
+xvfb-run -a npm run test:e2e    # Playwright e2e
 ```
 
-To test the packaged runtime folder: extract `OverlayMatchTimer-extension-v2.0.1.zip`, then set `OMT_EXT_DIR` to that folder before `npm run test:e2e`.
-
-v2.0.1 asserts Kickoff sync stays off (no Customize sync UI, no sync network). Screenshots: `/opt/cursor/artifacts/` in Cloud Agent. See `PERFORMANCE.md`.
+`npm test` runs structure then e2e. Packaged runtime: extract `OverlayMatchTimer-extension-v*.zip`, set `OMT_EXT_DIR` to that folder, then `npm run test:e2e`. Sync-off and packaging rules are covered by structure + e2e. See `PERFORMANCE.md` for the perf harness.
 
 ---
 
